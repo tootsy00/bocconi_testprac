@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bocconi Test Trainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top">
+    <b class="brand">Bocconi <span>Trainer</span></b>
+    <nav id="nav">
+      <button data-v="dashboard" onclick="go('dashboard')">Dashboard</button>
+      <button data-v="practice" onclick="go('practice')">Practice</button>
+      <button data-v="exam" onclick="go('exam')">Exam</button>
+      <button data-v="sets" onclick="go('sets')">Question sets</button>
+      <button data-v="settings" onclick="go('settings')">Settings</button>
+    </nav>
+    <button id="ai-status" class="link" onclick="go('settings')"></button>
+  </header>
+
+  <main id="view"></main>
+
+  <button id="coach-fab" onclick="Coach.toggle()">Coach</button>
+  <aside id="coach" hidden>
+    <div class="coach-head"><b>Coach</b><span id="coach-model" class="muted"></span><button class="link" onclick="Coach.toggle(false)">close</button></div>
+    <div id="coach-log"></div>
+    <div id="coach-chips"></div>
+    <form id="coach-form" onsubmit="event.preventDefault(); Coach.send()">
+      <input id="coach-in" autocomplete="off" placeholder="Ask your coach…">
+      <button>Send</button>
+    </form>
+  </aside>
+
+  <div id="status" hidden></div>
+  <div id="toast" hidden></div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
