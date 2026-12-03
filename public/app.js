@@ -58,7 +58,9 @@ const when = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric
 const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const qHtml = s => esc(s).replace(/\n/g, '<br>');
-const getKey = () => localStorage.getItem('orKey') || '';
+// Keep only the key itself when extra text gets pasted with it ("Bearer …", quotes, OPENROUTER_API_KEY=…, spaces).
+const cleanKey = raw => { const s = String(raw).replace(/\s+/g, ''); return (s.match(/sk-or-[\w-]+/) || [s])[0]; };
+const getKey = () => cleanKey(localStorage.getItem('orKey') || '');
 const getModel = () => localStorage.getItem('orModel') || DEFAULT_MODEL;
 const modelName = m => MODELS[m] || m;
 const secOptions = () => Object.entries(SECTIONS).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('');
@@ -91,7 +93,7 @@ async function ai(messages, { effort = 'low', json = false, onText } = {}) {
     const t = await res.text();
     let msg = t;
     try { msg = JSON.parse(t).error.message; } catch {}
-    throw new Error(`OpenRouter error ${res.status}: ${String(msg).slice(0, 300)}`);
+    throw new Error(`OpenRouter error ${res.status}: ${String(msg).slice(0, 300).replace(/\.$/, '')}${res.status === 401 ? '. Check the key in Settings: it should be the full key starting with sk-or-v1-, and it must not be deleted or disabled on openrouter.ai/keys.' : ''}`);
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', out = '';
@@ -930,9 +932,10 @@ VIEWS.settings = () => {
 
 function saveSettings(leave) {
   const sel = $('#s-model').value, custom = $('#s-custom').value.trim();
-  localStorage.setItem('orKey', $('#s-key').value.trim());
+  const key = cleanKey($('#s-key').value);
+  localStorage.setItem('orKey', key);
   localStorage.setItem('orModel', sel === 'custom' ? custom || DEFAULT_MODEL : sel);
-  toast('Saved.');
+  toast(key && !key.startsWith('sk-or-') ? "Saved, but that doesn't look like an OpenRouter key (they start with sk-or-v1-)." : 'Saved.');
   if (leave && getKey()) go('dashboard');
   else render();
 }
